@@ -1,0 +1,54 @@
+import random
+print("Welcome to AI Customer Service Chatbot!")
+print("Type 'bye' to end the conversation.\n")
+questions = [
+    "hi",
+    "hello",
+    "how are you",
+    "what is your name",
+    "how can i contact customer care",
+    "i want to know my order status",
+    "how to cancel my order",
+    "i need refund",
+    "what are your working hours",
+    "thank you"
+]
+
+answers = [
+    "Hello! How can I help you today?",
+    "Hi there! What can I do for you?",
+    "I'm just a chatbot, but I'm doing great! How about you?",
+    "I'm your Customer Service Assistant bot!",
+    "You can contact our customer care by calling 1800-123-456 or emailing support@company.com.",
+    "Please provide your order ID, and I’ll help you check the status.",
+    "Your order can be cancelled from the 'My Orders' section of our website.",
+    "Refunds are processed within 3–5 business days after approval.",
+    "Our working hours are from 9 AM to 9 PM, Monday to Saturday.",
+    "You're welcome! Happy to assist you "
+]
+vectorizer = CountVectorizer().fit_transform(questions)
+vectors = vectorizer.toarray()
+
+def chatbot_response(user_input):
+    user_input = user_input.lower()
+    if user_input == 'bye':
+        return "Goodbye! Have a nice day ", True
+
+    user_vec = CountVectorizer().fit_transform(questions + [user_input])
+    user_vectors = user_vec.toarray()
+    similarity = cosine_similarity(user_vectors[-1].reshape(1, -1), vectors)
+    index = similarity.argsort()[0][-1]
+    score = similarity[0][index]
+
+    if score < 0.2:
+        return "I'm sorry, I didn't understand that. Could you rephrase?", False
+    else:
+        return answers[index], False
+while True:
+    user = input("You: ")
+    response, end = chatbot_response(user)
+    print("Bot:", response)
+    if end:
+        break
+
+
